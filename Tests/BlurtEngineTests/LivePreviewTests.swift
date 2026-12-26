@@ -50,6 +50,10 @@ struct LivePreviewTests {
     }
   }
 
+  private static let ordinaryField = FocusedFieldContext(
+    priorText: nil, selectedText: nil, windowTitle: "Notes", fieldLabel: "Body", security: .ordinary
+  )
+
   // MARK: - LivePreviewText.latestWords
 
   @Test("short preview text is returned unchanged")
@@ -99,10 +103,6 @@ struct LivePreviewTests {
     let fitted = LivePreviewText.latestWords(text, limit: 15)
     #expect(fitted == "今日はよろしくお願いします")
   }
-
-  private static let ordinaryField = FocusedFieldContext(
-    priorText: nil, selectedText: nil, windowTitle: "Notes", fieldLabel: "Body", security: .ordinary
-  )
 
   // MARK: - DictationSession previewStream
 
