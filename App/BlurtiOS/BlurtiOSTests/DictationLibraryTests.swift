@@ -82,9 +82,10 @@ struct DictationLibraryTests {
   func retry() async throws {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }
-    try Data().write(to: folder)
     let store = TranscriptStore(url: folder.appending(path: "history.json"))
     let library = DictationLibrary(store: store)
+    await library.open()
+    try Data().write(to: folder)
     library.saveNote("Keep this")
     await library.flush()
     #expect(library.saveFailed)
@@ -162,6 +163,7 @@ struct DictationLibraryTests {
     let library = DictationLibrary(store: store)
     let opening = Task { await library.open() }
     library.saveNote("Brand new note")
+    library.save()
     await opening.value
     await library.flush()
 
@@ -170,5 +172,15 @@ struct DictationLibraryTests {
     // Calling open() again is a no-op and never discards in-memory notes.
     await library.open()
     #expect(library.entries.map(\.text) == ["Brand new note", "Old note"])
+
+    // A pre-open delete also waits for open() instead of overwriting history.json with [].
+    let second = DictationLibrary(store: store)
+    let secondOpen = Task { await second.open() }
+    second.delete(existing.id)
+    second.save()
+    await secondOpen.value
+    await second.flush()
+    #expect(second.entries.map(\.text) == ["Brand new note"])
+    #expect(store.load().map(\.text) == ["Brand new note"])
   }
 }
