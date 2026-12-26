@@ -100,12 +100,16 @@ struct LivePreviewTests {
     #expect(fitted == "今日はよろしくお願いします")
   }
 
+  private static let ordinaryField = FocusedFieldContext(
+    priorText: nil, selectedText: nil, windowTitle: "Notes", fieldLabel: "Body", security: .ordinary
+  )
+
   // MARK: - DictationSession previewStream
 
   @Test("session publishes live previews while recording and clears on release")
   func publishesAndClearsOnRelease() async {
     let transcriber = PreviewTranscriber(previews: ["Meet", "Meet me on Friday"])
-    let session = makeSession(transcriber: transcriber, seams: testSeams())
+    let session = makeSession(transcriber: transcriber, seams: testSeams(field: Self.ordinaryField))
     let stream = await session.previewStream(alreadyShowing: "")
     let seen = Mutex([String]())
     let sawFinalPreview = AsyncGate()
@@ -136,7 +140,7 @@ struct LivePreviewTests {
   @Test("session clears live preview on cancel")
   func clearsOnCancel() async {
     let transcriber = PreviewTranscriber(previews: ["Draft words"])
-    let session = makeSession(transcriber: transcriber, seams: testSeams())
+    let session = makeSession(transcriber: transcriber, seams: testSeams(field: Self.ordinaryField))
     let stream = await session.previewStream(alreadyShowing: "")
     let sawDraft = AsyncGate()
     let sawCleared = AsyncGate()
