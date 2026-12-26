@@ -157,13 +157,16 @@ struct LivePreviewTests {
     #expect(await session.previewBroadcaster.current.isEmpty)
   }
 
-  @Test("secure password fields never request or display live previews")
-  func suppressesSecureFieldPreview() async {
+  @Test(
+    "secure and unknown fields never request or display live previews",
+    arguments: [TargetSecurity.secure, .unknown]
+  )
+  func suppressesNonOrdinaryFieldPreview(security: TargetSecurity) async {
     let transcriber = PreviewTranscriber(previews: ["super secret"])
-    let secureField = FocusedFieldContext(
-      priorText: nil, selectedText: nil, windowTitle: "Login", fieldLabel: "Password", security: .secure
+    let field = FocusedFieldContext(
+      priorText: nil, selectedText: nil, windowTitle: "Login", fieldLabel: "Password", security: security
     )
-    let session = makeSession(transcriber: transcriber, seams: testSeams(field: secureField))
+    let session = makeSession(transcriber: transcriber, seams: testSeams(field: field))
     let stream = await session.previewStream(alreadyShowing: "")
     let observer = Task {
       for await _ in stream {

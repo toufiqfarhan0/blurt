@@ -58,7 +58,7 @@ extension DictationSession {
     guard generation == uploadGeneration, phase == .recording else {
       return
     }
-    if press?.targetSecurity == .secure {
+    if press?.targetSecurity != .ordinary {
       previewBroadcaster.clear()
       return
     }
